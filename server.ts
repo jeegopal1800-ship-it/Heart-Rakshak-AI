@@ -415,7 +415,7 @@ async function startServer() {
   if (allowedOrigins.has(origin)) return true;
   return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
 };
-  };
+  
 
   app.use('/api', (req, res, next) => {
     const origin = req.headers.origin;
