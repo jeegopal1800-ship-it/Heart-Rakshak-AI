@@ -1,5 +1,5 @@
 const DEFAULT_PRODUCTION_API_ORIGIN =
-  'https://ais-pre-jiq54bzxlbsra5gh3dsuqt-697025503964.asia-southeast1.run.app';
+  'https://heart-rakshak-ai.onrender.com';
 
 /**
  * Resolves backend API URLs for both web hosting (relative `/api/*`)
