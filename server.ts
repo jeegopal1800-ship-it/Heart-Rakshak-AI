@@ -411,8 +411,10 @@ async function startServer() {
   }
 
   const isAllowedOrigin = (origin: string): boolean => {
-    if (allowedOrigins.has(origin)) return true;
-    return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+  if (origin.includes('androidplatform.net') || origin.startsWith('capacitor://')) return true;
+  if (allowedOrigins.has(origin)) return true;
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+};
   };
 
   app.use('/api', (req, res, next) => {
