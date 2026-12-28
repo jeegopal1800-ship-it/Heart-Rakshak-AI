@@ -1,0 +1,6 @@
+{
+  "name": "Heart Rakshak AI",
+  "description": "हार्ट रक्षक AI — सरल हिन्दी स्वास्थ्य ट्रैकिंग प्रोटोटाइप: हृदय गति, रक्तचाप रिकॉर्डिंग, स्वास्थ्य रिपोर्ट, स्मार्टवॉच भविष्य सुविधा, और 112 आपातकालीन सहायता।",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

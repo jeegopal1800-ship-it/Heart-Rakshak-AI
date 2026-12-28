@@ -1,0 +1,565 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Personal settings and profile metadata for a Heart Rakshak AI user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth user UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "languageMode": {
+          "type": "string",
+          "enum": ["hi", "hi_en"],
+          "description": "Preferred UI language mode (Simple Hindi or Hindi with English terms)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "languageMode", "createdAt", "updatedAt"]
+    },
+    "HeartRateLog": {
+      "title": "HeartRateLog",
+      "description": "User-entered heart rate measurement in beats per minute.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bpm": {
+          "type": "integer",
+          "description": "Heart rate in beats per minute (25 to 240)."
+        },
+        "activityState": {
+          "type": "string",
+          "enum": ["resting", "morning", "walking", "after_exercise", "evening"],
+          "description": "Context when the measurement was taken."
+        },
+        "measuredAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp when the user took the measurement.",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional personal note in Hindi or English.",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "bpm", "activityState", "measuredAt", "createdAt", "updatedAt"]
+    },
+    "BloodPressureLog": {
+      "title": "BloodPressureLog",
+      "description": "User-entered blood pressure measurement in mmHg.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "systolic": {
+          "type": "integer",
+          "description": "Systolic pressure in mmHg (50 to 260)."
+        },
+        "diastolic": {
+          "type": "integer",
+          "description": "Diastolic pressure in mmHg (30 to 160)."
+        },
+        "pulse": {
+          "type": "integer",
+          "description": "Optional pulse reading in BPM (25 to 240)."
+        },
+        "arm": {
+          "type": "string",
+          "enum": ["left", "right"],
+          "description": "Arm used for the BP cuff."
+        },
+        "posture": {
+          "type": "string",
+          "enum": ["sitting", "lying", "standing"],
+          "description": "Body posture during measurement."
+        },
+        "measuredAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp when the user took the measurement.",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional personal note.",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "systolic", "diastolic", "arm", "posture", "measuredAt", "createdAt", "updatedAt"]
+    },
+    "EmergencyContact": {
+      "title": "EmergencyContact",
+      "description": "Trusted family or medical emergency contact configured by the user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the family contact.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "relation": {
+          "type": "string",
+          "description": "Relationship to the user.",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number for emergency call.",
+          "minLength": 6,
+          "maxLength": 20,
+          "pattern": "^[+0-9\\s\\-()]{6,20}$"
+        },
+        "isPrimary": {
+          "type": "boolean",
+          "description": "Whether this contact is marked as primary."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional note such as city or availability.",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "name", "relation", "phone", "isPrimary", "createdAt", "updatedAt"]
+    },
+    "SmartwatchPreference": {
+      "title": "SmartwatchPreference",
+      "description": "User preference for future smartwatch health integration.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deviceBrand": {
+          "type": "string",
+          "description": "Preferred smartwatch brand or ecosystem.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "syncPreference": {
+          "type": "string",
+          "enum": ["bluetooth_ble", "notify_me", "health_connect", "manual_import"],
+          "description": "Preferred smartwatch integration mode."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "deviceBrand", "syncPreference", "createdAt", "updatedAt"]
+    },
+    "ReportAnalysis": {
+      "title": "ReportAnalysis",
+      "description": "AI-analyzed summary and guidance for an uploaded PDF heart or health report.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Uploaded PDF filename.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "fileSizeKb": {
+          "type": "integer",
+          "description": "Uploaded file size in KB."
+        },
+        "isHeartOrHealthReport": {
+          "type": "boolean",
+          "description": "Whether the PDF was recognized as a medical/health report."
+        },
+        "reportTitle": {
+          "type": "string",
+          "description": "Short Hindi title of the analyzed report.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "overallCondition": {
+          "type": "string",
+          "enum": ["good", "attention", "urgent_review", "unreadable"],
+          "description": "Overall condition classification."
+        },
+        "conditionHeadline": {
+          "type": "string",
+          "description": "Single-sentence condition headline in Hindi.",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "summaryHindi": {
+          "type": "string",
+          "description": "Simple Hindi explanation of the report.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "findings": {
+          "type": "array",
+          "description": "Extracted test parameters and statuses."
+        },
+        "goodPoints": {
+          "type": "array",
+          "description": "Normal or positive findings in Hindi."
+        },
+        "concernPoints": {
+          "type": "array",
+          "description": "Parameters requiring attention in Hindi."
+        },
+        "healthyGuidance": {
+          "type": "array",
+          "description": "Actionable healthy lifestyle tips in Hindi."
+        },
+        "doctorQuestions": {
+          "type": "array",
+          "description": "Suggested questions for doctor consultation."
+        },
+        "analyzedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp when analysis completed.",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "fileName",
+        "fileSizeKb",
+        "isHeartOrHealthReport",
+        "reportTitle",
+        "overallCondition",
+        "conditionHeadline",
+        "summaryHindi",
+        "findings",
+        "goodPoints",
+        "concernPoints",
+        "healthyGuidance",
+        "doctorQuestions",
+        "analyzedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MedicationReminder": {
+      "title": "MedicationReminder",
+      "description": "Daily medication alert schedule configured by the user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "medicineName": {
+          "type": "string",
+          "description": "Medicine name entered by the user.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "dosage": {
+          "type": "string",
+          "description": "Optional dosage or intake note.",
+          "maxLength": 60
+        },
+        "reminderTime": {
+          "type": "string",
+          "description": "Daily alert time in 24-hour HH:MM format.",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "mealTiming": {
+          "type": "string",
+          "enum": ["before_meal", "after_meal", "anytime"],
+          "description": "Whether to take before or after meals."
+        },
+        "isEnabled": {
+          "type": "boolean",
+          "description": "Whether the daily alert is currently active."
+        },
+        "lastTakenDate": {
+          "type": "string",
+          "description": "Local YYYY-MM-DD date when the dose was last marked taken.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "medicineName",
+        "reminderTime",
+        "mealTiming",
+        "isEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AiConversation": {
+      "title": "AiConversation",
+      "description": "Metadata for a Heart Rakshak AI chat conversation thread.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short conversation title derived from the first user prompt.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "description": "Short preview text of the latest message.",
+          "maxLength": 160
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Count of messages currently stored in this conversation."
+        },
+        "updatedAtIso": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp of the latest activity for safe client sorting.",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "title",
+        "lastMessagePreview",
+        "messageCount",
+        "updatedAtIso",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "A single user or Gemini AI assistant message inside a conversation thread.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Parent conversation document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"],
+          "description": "Message author role."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text content.",
+          "minLength": 1,
+          "maxLength": 6000
+        },
+        "createdAtIso": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp when the message was created.",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "conversationId",
+        "role",
+        "text",
+        "createdAtIso",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and language settings."
+    },
+    "/users/{userId}/heartRateLogs/{logId}": {
+      "schema": { "$ref": "#/entities/HeartRateLog" },
+      "description": "User-recorded heart rate readings."
+    },
+    "/users/{userId}/bloodPressureLogs/{logId}": {
+      "schema": { "$ref": "#/entities/BloodPressureLog" },
+      "description": "User-recorded blood pressure readings."
+    },
+    "/users/{userId}/emergencyContacts/{contactId}": {
+      "schema": { "$ref": "#/entities/EmergencyContact" },
+      "description": "User-configured family emergency contacts."
+    },
+    "/users/{userId}/smartwatchPreferences/{prefId}": {
+      "schema": { "$ref": "#/entities/SmartwatchPreference" },
+      "description": "User preferences for upcoming smartwatch integration."
+    },
+    "/users/{userId}/reportAnalyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/ReportAnalysis" },
+      "description": "AI analysis summaries of uploaded PDF heart/health reports."
+    },
+    "/users/{userId}/medicationReminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/MedicationReminder" },
+      "description": "User-configured daily medication reminder alerts."
+    },
+    "/users/{userId}/aiConversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/AiConversation" },
+      "description": "User AI assistant conversation threads."
+    },
+    "/users/{userId}/aiConversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiMessage" },
+      "description": "Messages belonging to a user AI assistant conversation."
+    }
+  }
+}

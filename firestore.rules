@@ -1,0 +1,359 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'languageMode', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'languageMode', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && (!('email' in data) || (data.email is string && data.email.size() >= 3 && data.email.size() <= 160))
+        && data.languageMode is string && data.languageMode in ['hi', 'hi_en']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHeartRateLog(data, userId) {
+      return data.keys().hasAll(['uid', 'bpm', 'activityState', 'measuredAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'bpm', 'activityState', 'measuredAt', 'note', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.bpm is int && data.bpm >= 25 && data.bpm <= 240
+        && data.activityState is string && data.activityState in ['resting', 'morning', 'walking', 'after_exercise', 'evening']
+        && data.measuredAt is string && data.measuredAt.size() >= 10 && data.measuredAt.size() <= 40
+        && (!('note' in data) || (data.note is string && data.note.size() <= 240))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBloodPressureLog(data, userId) {
+      return data.keys().hasAll(['uid', 'systolic', 'diastolic', 'arm', 'posture', 'measuredAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'systolic', 'diastolic', 'pulse', 'arm', 'posture', 'measuredAt', 'note', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.systolic is int && data.systolic >= 50 && data.systolic <= 260
+        && data.diastolic is int && data.diastolic >= 30 && data.diastolic <= 160
+        && data.systolic > data.diastolic
+        && (!('pulse' in data) || (data.pulse is int && data.pulse >= 25 && data.pulse <= 240))
+        && data.arm is string && data.arm in ['left', 'right']
+        && data.posture is string && data.posture in ['sitting', 'lying', 'standing']
+        && data.measuredAt is string && data.measuredAt.size() >= 10 && data.measuredAt.size() <= 40
+        && (!('note' in data) || (data.note is string && data.note.size() <= 240))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEmergencyContact(data, userId) {
+      return data.keys().hasAll(['uid', 'name', 'relation', 'phone', 'isPrimary', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'name', 'relation', 'phone', 'isPrimary', 'notes', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.relation is string && data.relation.size() >= 1 && data.relation.size() <= 50
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 20
+        && data.phone.matches('^[+0-9\\s\\-()]{6,20}$')
+        && data.isPrimary is bool
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 160))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSmartwatchPreference(data, userId) {
+      return data.keys().hasAll(['uid', 'deviceBrand', 'syncPreference', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'deviceBrand', 'syncPreference', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.deviceBrand is string && data.deviceBrand.size() >= 1 && data.deviceBrand.size() <= 60
+        && data.syncPreference is string && data.syncPreference in ['bluetooth_ble', 'notify_me', 'health_connect', 'manual_import']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReportAnalysis(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'fileName', 'fileSizeKb', 'isHeartOrHealthReport', 'reportTitle',
+          'overallCondition', 'conditionHeadline', 'summaryHindi', 'findings',
+          'goodPoints', 'concernPoints', 'healthyGuidance', 'doctorQuestions',
+          'analyzedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'fileName', 'fileSizeKb', 'isHeartOrHealthReport', 'reportTitle',
+          'overallCondition', 'conditionHeadline', 'summaryHindi', 'findings',
+          'goodPoints', 'concernPoints', 'healthyGuidance', 'doctorQuestions',
+          'analyzedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160
+        && data.fileSizeKb is int && data.fileSizeKb >= 1 && data.fileSizeKb <= 15000
+        && data.isHeartOrHealthReport is bool
+        && data.reportTitle is string && data.reportTitle.size() >= 1 && data.reportTitle.size() <= 160
+        && data.overallCondition is string && data.overallCondition in ['good', 'attention', 'urgent_review', 'unreadable']
+        && data.conditionHeadline is string && data.conditionHeadline.size() >= 1 && data.conditionHeadline.size() <= 300
+        && data.summaryHindi is string && data.summaryHindi.size() >= 1 && data.summaryHindi.size() <= 2000
+        && data.findings is list && data.findings.size() <= 20
+        && (data.findings.size() == 0 || data.findings[0] is map)
+        && data.goodPoints is list && data.goodPoints.size() <= 10
+        && (data.goodPoints.size() == 0 || data.goodPoints[0] is string)
+        && data.concernPoints is list && data.concernPoints.size() <= 10
+        && (data.concernPoints.size() == 0 || data.concernPoints[0] is string)
+        && data.healthyGuidance is list && data.healthyGuidance.size() <= 10
+        && (data.healthyGuidance.size() == 0 || data.healthyGuidance[0] is string)
+        && data.doctorQuestions is list && data.doctorQuestions.size() <= 10
+        && (data.doctorQuestions.size() == 0 || data.doctorQuestions[0] is string)
+        && data.analyzedAt is string && data.analyzedAt.size() >= 10 && data.analyzedAt.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMedicationReminder(data, userId) {
+      return data.keys().hasAll(['uid', 'medicineName', 'reminderTime', 'mealTiming', 'isEnabled', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'medicineName', 'dosage', 'reminderTime', 'mealTiming', 'isEnabled', 'lastTakenDate', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.medicineName is string && data.medicineName.size() >= 1 && data.medicineName.size() <= 80
+        && (!('dosage' in data) || (data.dosage is string && data.dosage.size() <= 60))
+        && data.reminderTime is string && data.reminderTime.size() == 5 && data.reminderTime.matches('^([01]\\d|2[0-3]):[0-5]\\d$')
+        && data.mealTiming is string && data.mealTiming in ['before_meal', 'after_meal', 'anytime']
+        && data.isEnabled is bool
+        && (!('lastTakenDate' in data) || (data.lastTakenDate is string && data.lastTakenDate.size() == 10 && data.lastTakenDate.matches('^\\d{4}-\\d{2}-\\d{2}$')))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAiConversation(data, userId) {
+      return data.keys().hasAll(['uid', 'title', 'lastMessagePreview', 'messageCount', 'updatedAtIso', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'title', 'lastMessagePreview', 'messageCount', 'updatedAtIso', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && data.lastMessagePreview is string && data.lastMessagePreview.size() <= 160
+        && data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 500
+        && data.updatedAtIso is string && data.updatedAtIso.size() >= 10 && data.updatedAtIso.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAiMessage(data, userId, conversationId) {
+      return data.keys().hasAll(['uid', 'conversationId', 'role', 'text', 'createdAtIso', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'conversationId', 'role', 'text', 'createdAtIso', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.conversationId is string && data.conversationId == conversationId && isValidId(data.conversationId)
+        && data.role is string && data.role in ['user', 'assistant']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 6000
+        && data.createdAtIso is string && data.createdAtIso.size() >= 10 && data.createdAtIso.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'languageMode', 'updatedAt']);
+      allow delete: if isVerified() && isOwner(userId) && isValidId(userId);
+
+      match /heartRateLogs/{logId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(logId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(logId)
+          && isValidHeartRateLog(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(logId)
+          && isValidHeartRateLog(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['bpm', 'activityState', 'measuredAt', 'note', 'updatedAt']);
+        allow delete: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(logId);
+      }
+
+      match /bloodPressureLogs/{logId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(logId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(logId)
+          && isValidBloodPressureLog(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(logId)
+          && isValidBloodPressureLog(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['systolic', 'diastolic', 'pulse', 'arm', 'posture', 'measuredAt', 'note', 'updatedAt']);
+        allow delete: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(logId);
+      }
+
+      match /emergencyContacts/{contactId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(contactId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(contactId)
+          && isValidEmergencyContact(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(contactId)
+          && isValidEmergencyContact(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'relation', 'phone', 'isPrimary', 'notes', 'updatedAt']);
+        allow delete: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(contactId);
+      }
+
+      match /smartwatchPreferences/{prefId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(prefId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(prefId)
+          && isValidSmartwatchPreference(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(prefId)
+          && isValidSmartwatchPreference(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['deviceBrand', 'syncPreference', 'updatedAt']);
+        allow delete: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(prefId);
+      }
+
+      match /reportAnalyses/{analysisId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(analysisId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(analysisId)
+          && isValidReportAnalysis(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(analysisId);
+      }
+
+      match /medicationReminders/{reminderId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(reminderId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(reminderId)
+          && isValidMedicationReminder(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(reminderId)
+          && isValidMedicationReminder(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['medicineName', 'dosage', 'reminderTime', 'mealTiming', 'isEnabled', 'lastTakenDate', 'updatedAt']);
+        allow delete: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(reminderId);
+      }
+
+      match /aiConversations/{conversationId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(conversationId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(conversationId)
+          && isValidAiConversation(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerified()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(conversationId)
+          && isValidAiConversation(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'lastMessagePreview', 'messageCount', 'updatedAtIso', 'updatedAt']);
+        allow delete: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(conversationId);
+
+        match /messages/{messageId} {
+          allow get: if isOwner(userId) && isValidId(userId) && isValidId(conversationId) && isValidId(messageId);
+          allow list: if isOwner(userId) && isValidId(userId) && isValidId(conversationId) && resource.data.uid == request.auth.uid;
+          allow create: if isVerified()
+            && isOwner(userId)
+            && isValidId(userId)
+            && isValidId(conversationId)
+            && isValidId(messageId)
+            && isValidAiMessage(incoming(), userId, conversationId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && exists(/databases/$(database)/documents/users/$(userId)/aiConversations/$(conversationId));
+          allow update: if false;
+          allow delete: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(conversationId) && isValidId(messageId);
+        }
+      }
+    }
+  }
+}
